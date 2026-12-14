@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback Responses</title>
+</head>
+<body>
+
+    <h1>Feedback #{{ feedback.id }} – Responses</h1>
+
+    <h3>{{ feedback.title }}</h3>
+    <p>{{ feedback.feedback_text }}</p>
+
+    <hr>
+
+    <h2>Conversation</h2>
+
+    {% for response in responses %}
+        <div>
+            <p>
+                <b>
+                    {% if feedback.is_anonymous and request.user.user_type == 'Manager_HR' and response.sender.user_type == 'Employee' %}
+                        Employee
+                    {% else %}
+                        {{ response.sender.name }}
+                    {% endif %}
+                </b>
+                – {{ response.created_date }}
+            </p>
+
+            <p>{{ response.message }}</p>
+            <hr>
+        </div>
+    {% empty %}
+        <p>No responses yet. Waiting for manager's response.</p>
+    {% endfor %}
+
+    {% if can_reply %}
+        <h3>
+            {% if request.user.user_type == 'Employee' %}
+                Reply to Manager
+            {% else %}
+                Respond to Employee
+            {% endif %}
+        </h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <textarea
+                name="message"
+                rows="4"
+                cols="60"
+                required
+                placeholder="Write your response here">
+            </textarea>
+
+            <br><br>
+
+            <button type="submit">Send Response</button>
+        </form>
+
+    {% elif request.user.user_type == 'Employee' %}
+        <p><b>Your feedback is waiting for the manager's response.</b></p>
+    {% endif %}
+
+    <br>
+
+    {% if request.user.user_type == 'Employee' %}
+        <a href="{% url 'feedback_history' %}">Back to Feedback History</a>
+    {% else %}
+        <a href="{% url 'manager_feedback' %}">Back to Manager Feedback</a>
+    {% endif %}
+
+</body>
+</html>

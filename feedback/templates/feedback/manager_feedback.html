@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Department Feedback</title>
+</head>
+<body>
+
+    <h1>Department Feedback</h1>
+
+    <p>
+        Feedback submitted by employees in your department.
+        Anonymous submissions do not display employee identity.
+    </p>
+
+    {% if feedbacks %}
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Employee</th>
+            <th>Category</th>
+            <th>Feedback</th>
+            <th>Sentiment</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for f in feedbacks %}
+        <tr>
+            <td>{{ f.id }}</td>
+            <td>{{ f.title }}</td>
+
+            <td>
+                {% if f.is_anonymous %}
+                    Anonymous
+                {% else %}
+                    {{ f.employee.name }}
+                {% endif %}
+            </td>
+
+            <td>{{ f.category }}</td>
+            <td>{{ f.feedback_text }}</td>
+            <td>{{ f.sentiment }}</td>
+            <td>{{ f.get_status_display }}</td>
+
+            <td>
+                <a href="{% url 'feedback_review' f.id %}">
+                    Review Feedback
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+        <p>No department feedback found.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'manager_dashboard' %}">
+            Back to Dashboard
+        </a>
+    </p>
+
+</body>
+</html>

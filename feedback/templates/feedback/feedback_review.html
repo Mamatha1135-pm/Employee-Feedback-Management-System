@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Employee Feedback</title>
+</head>
+<body>
+
+    <h1>Review Employee Feedback #{{ feedback.id }}</h1>
+
+    <h3>Employee Feedback Details</h3>
+
+    <p><b>Title:</b> {{ feedback.title }}</p>
+
+    <p>
+        <b>Employee:</b>
+        {% if feedback.is_anonymous %}
+            Anonymous
+        {% else %}
+            {{ feedback.employee.name }}
+        {% endif %}
+    </p>
+
+    <p><b>Category:</b> {{ feedback.category }}</p>
+
+    <p><b>Feedback:</b> {{ feedback.feedback_text }}</p>
+
+    <p>
+        <b>Sentiment:</b>
+        {{ feedback.sentiment }}
+        ({{ feedback.sentiment_score|floatformat:2 }})
+    </p>
+
+    <hr>
+
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <h3>Manager Review</h3>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label><b>Select Feedback Status:</b></label>
+        <br>
+
+        <select name="action" required>
+            <option value="Reviewed">Reviewed</option>
+            <option value="Revision_Required">Revision Required</option>
+            <option value="Resolved">Resolved</option>
+        </select>
+
+        <br><br>
+
+        <label><b>Manager's Response to Employee:</b></label>
+        <br>
+
+        <textarea
+            name="comments"
+            rows="6"
+            cols="60"
+            required
+            placeholder="Write your review comments or response to the employee..."
+        ></textarea>
+
+        <br><br>
+
+        <button type="submit">Submit Review and Response</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'manager_feedback' %}">
+        Back to Department Feedback
+    </a>
+
+</body>
+</html>

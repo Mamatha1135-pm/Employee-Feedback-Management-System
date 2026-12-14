@@ -1,0 +1,35 @@
+EMPLOYEE FEEDBACK MANAGEMENT SYSTEM - BATCH 2
+
+This batch adds:
+- Feedback title, input type, status, sentiment score and updated date.
+- Voice feedback record with optional audio upload and browser speech-to-text transcription.
+- Sentiment result history (TextBlob label, polarity score, method and date).
+- Manager department feedback list and review actions.
+- Employee revision workflow for feedback marked Revision Required.
+- Employee/manager feedback response thread.
+- Feedback status filtering in employee history.
+- Feedback models registered in Django Admin.
+
+INSTALL / UPDATE STEPS
+1. Make a backup copy of your current EmployeeFeedbackSystem folder and db.sqlite3.
+2. Extract this ZIP. Copy/merge the EmployeeFeedbackSystem folder over your current project folder, replacing files when asked. Do not delete your existing db.sqlite3.
+3. Open PowerShell in the project folder and activate your existing virtual environment:
+   .\venv\Scripts\Activate.ps1
+4. Run these commands in order:
+   python manage.py makemigrations feedback
+   python manage.py migrate
+   python manage.py check
+5. Start the server:
+   python manage.py runserver
+
+TEST
+- Employee: Submit Feedback. Try Text and Voice input. For voice typing, use Chrome/Edge and allow microphone permission. You can optionally upload an audio file. Check the transcription before submitting.
+- Employee: My Feedback History. Confirm sentiment, score, status and responses appear.
+- Manager/HR: Dashboard > View Department Feedback. Review an item and select Reviewed, Revision Required or Resolved with comments.
+- Employee: If marked Revision Required, use Revise in history and submit the revised text. It will be analyzed again.
+- Employee and Manager: Open Responses to exchange messages.
+
+IMPORTANT LIMITATIONS
+- Browser speech recognition availability depends on the browser and internet/microphone permissions. It is not a server-side speech recognition engine.
+- The code has passed Python syntax compilation in the preparation environment. Django checks, migrations and browser testing must be run in your Windows virtual environment because Django is not installed in this preparation environment.
+- Back up your database before applying migrations.

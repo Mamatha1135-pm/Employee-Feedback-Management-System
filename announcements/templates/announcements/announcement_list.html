@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Announcements</title></head><body>
+<h1>Announcements</h1>
+{% for item in announcements %}
+<section><h2><a href="{% url 'announcement_detail' item.id %}">{{ item.title }}</a></h2>
+<p>{{ item.content|truncatewords:35 }}</p><small>{{ item.created_date }}</small></section><hr>
+{% empty %}<p>No announcements are available.</p>{% endfor %}
+<a href="{% url 'home' %}">Back to dashboard</a>
+</body></html>

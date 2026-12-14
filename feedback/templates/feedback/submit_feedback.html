@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Submit Feedback</title></head>
+<body>
+<h1>Submit Employee Feedback</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<label>Feedback title</label><br><input type="text" name="title" maxlength="200" placeholder="Enter a short title"><br><br>
+<label>Category</label><br><select name="category" required><option value="">-- Select Category --</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.category_name }}</option>{% endfor %}</select><br><br>
+<label>Input type</label><br><select id="inputType" name="input_type"><option value="Text">Text</option><option value="Voice">Voice</option></select><br><br>
+<label>Your feedback / voice transcription</label><br><textarea id="feedbackText" name="feedback_text" rows="7" cols="60" required></textarea><br>
+<p><button type="button" id="startVoice">Start voice typing</button> <button type="button" id="stopVoice">Stop</button> <span id="voiceStatus"></span></p>
+<p><small>Voice typing uses your browser's speech recognition. Please check the transcription before submitting.</small></p>
+<label>Optional audio recording file</label><br><input type="file" name="audio_file" accept="audio/*"><br><br>
+<label>Recording duration (seconds)</label><br><input type="number" name="duration_seconds" min="0" value="0"><br><br>
+<label><input type="checkbox" name="is_anonymous"> Submit as Anonymous</label><br><br>
+<button type="submit">Submit Feedback</button>
+</form>
+<p><a href="{% url 'employee_dashboard' %}">Back to Dashboard</a></p>
+<script>
+let recognition;
+const statusText = document.getElementById('voiceStatus');
+const textArea = document.getElementById('feedbackText');
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition(); recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-IN';
+  recognition.onresult = (event) => { let finalText = ''; for (let i = 0; i < event.results.length; i++) { if (event.results[i].isFinal) finalText += event.results[i][0].transcript + ' '; } if (finalText) textArea.value = (textArea.value + ' ' + finalText).trim(); };
+  recognition.onerror = () => statusText.textContent = 'Voice recognition error. You can type the feedback instead.';
+  recognition.onend = () => statusText.textContent = 'Voice typing stopped.';
+} else { document.getElementById('startVoice').disabled = true; statusText.textContent = 'Speech recognition is not supported in this browser.'; }
+document.getElementById('startVoice').onclick = () => { if (recognition) { recognition.start(); statusText.textContent = 'Listening...'; document.getElementById('inputType').value = 'Voice'; } };
+document.getElementById('stopVoice').onclick = () => { if (recognition) recognition.stop(); };
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Manager Ticket Dashboard</title></head><body>
+<h1>Manager / HR Ticket Dashboard</h1><h2>Assigned Tickets</h2>
+{% if tickets %}<table border="1" cellpadding="8"><tr><th>Ticket</th><th>Employee</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Due Date</th><th>Created</th></tr>
+{% for ticket in tickets %}<tr><td>{{ ticket.ticket_number }}</td><td>{% if ticket.feedback and ticket.feedback.is_anonymous %}Anonymous{% else %}{{ ticket.employee.name }}{% endif %}</td><td><a href="{% url 'ticket_detail' ticket.id %}">{{ ticket.subject }}</a></td><td>{{ ticket.category|default:'-' }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.status }}</td><td>{{ ticket.due_date|default:'-' }}</td><td>{{ ticket.created_date }}</td></tr>{% endfor %}</table>{% else %}<p>No tickets assigned to you.</p>{% endif %}
+<br><a href="{% url 'manager_dashboard' %}">Back to Dashboard</a></body></html>

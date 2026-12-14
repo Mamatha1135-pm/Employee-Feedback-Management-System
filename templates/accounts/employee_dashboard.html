@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard</title>
+</head>
+<body>
+
+    <h1>Welcome to Employee Dashboard</h1>
+
+    <p>Hello, {{ request.user.name }}!</p>
+
+    <p>You are logged in as an Employee.</p>
+
+    <hr>
+
+    <h2>Feedback Management</h2>
+
+    <ul>
+        <li>
+            <a href="{% url 'submit_feedback' %}">
+                Submit Feedback
+            </a>
+        </li>
+
+        <li>
+            <a href="{% url 'feedback_history' %}">
+                My Feedback History
+            </a>
+        </li>
+    </ul>
+
+    <hr>
+
+    <h2>Ticket Management</h2>
+
+    <ul>
+        <li>
+            <a href="{% url 'raise_ticket' %}">
+                Raise a Ticket
+            </a>
+        </li>
+
+        <li>
+            <a href="{% url 'my_tickets' %}">
+                My Tickets
+            </a>
+        </li>
+    </ul>
+
+    <h2>Other Services</h2>
+
+    <ul>
+        <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+
+        <li>
+            <a href="{% url 'notification_list' %}">
+                My Notifications ({{ unread_count }})
+            </a>
+        </li>
+    </ul>
+
+    <hr>
+
+    <a href="{% url 'logout' %}">Logout</a>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Analytics Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body>
+<h1>Analytics and Reports</h1>
+<div><strong>Total Feedback:</strong> {{ feedback_total }} | <strong>Total Tickets:</strong> {{ ticket_total }}</div>
+<div><strong>Positive:</strong> {{ positive_count }} | <strong>Negative:</strong> {{ negative_count }} | <strong>Neutral:</strong> {{ neutral_count }}</div>
+<div><strong>Open / Active Tickets:</strong> {{ open_ticket_count }} | <strong>Resolved Tickets:</strong> {{ resolved_ticket_count }}</div>
+<h2>Sentiment Summary</h2><canvas id="sentimentChart" width="500" height="220"></canvas>
+<h2>Ticket Status Summary</h2><canvas id="ticketChart" width="500" height="220"></canvas>
+<h2>Feedback by Department</h2><table border="1" cellpadding="6"><tr><th>Department</th><th>Feedback Count</th></tr>
+{% for row in department_feedback %}<tr><td>{{ row.department__department_name|default:'Not assigned' }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="2">No data</td></tr>{% endfor %}</table>
+<a href="{% url 'home' %}">Back to dashboard</a>
+{{ sentiment_counts|json_script:'sentiment-data' }}{{ ticket_status_counts|json_script:'ticket-data' }}
+<script>
+const sentiment=JSON.parse(document.getElementById('sentiment-data').textContent);
+const tickets=JSON.parse(document.getElementById('ticket-data').textContent);
+new Chart(document.getElementById('sentimentChart'),{type:'bar',data:{labels:sentiment.map(x=>x.sentiment),datasets:[{label:'Feedback',data:sentiment.map(x=>x.total)}]}});
+new Chart(document.getElementById('ticketChart'),{type:'bar',data:{labels:tickets.map(x=>x.status),datasets:[{label:'Tickets',data:tickets.map(x=>x.total)}]}});
+</script></body></html>

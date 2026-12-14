@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>My Tickets</title></head><body>
+<h1>My Tickets</h1><p>View and track your submitted tickets.</p>
+{% if tickets %}<table border="1" cellpadding="8"><tr><th>Ticket Number</th><th>Subject</th><th>Category</th><th>Priority</th><th>Assigned To</th><th>Status</th><th>Due Date</th><th>Created</th></tr>
+{% for ticket in tickets %}<tr><td><a href="{% url 'employee_ticket_detail' ticket.id %}">{{ ticket.ticket_number }}</a></td><td>{{ ticket.subject }}</td><td>{{ ticket.category|default:'-' }}</td><td>{{ ticket.priority }}</td><td>{% if ticket.assigned_to %}{{ ticket.assigned_to.name }}{% else %}Not Assigned{% endif %}</td><td>{{ ticket.status }}</td><td>{{ ticket.due_date|default:'-' }}</td><td>{{ ticket.created_date }}</td></tr>{% endfor %}</table>{% else %}<p>You have not raised any tickets yet.</p>{% endif %}
+<br><a href="{% url 'raise_ticket' %}">Raise Another Ticket</a><br><br><a href="{% url 'employee_dashboard' %}">Back to Dashboard</a></body></html>

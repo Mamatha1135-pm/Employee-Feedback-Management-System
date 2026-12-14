@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>{{ announcement.title }}</title></head><body>
+<h1>{{ announcement.title }}</h1><p>{{ announcement.content|linebreaks }}</p>
+<small>Published: {{ announcement.created_date }}</small><p><a href="{% url 'announcement_list' %}">Back to announcements</a></p>
+</body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+
+    <h1>Welcome to Admin Dashboard</h1>
+
+    <p>You are logged in as Admin.</p>
+
+    <h2>Reports</h2>
+    <p><a href="{% url 'analytics_dashboard' %}">Analytics Dashboard</a></p>
+    <p><a href="/admin/announcements/announcement/">Manage Announcements</a></p>
+    <a href="{% url 'logout' %}">Logout</a>
+
+</body>
+</html>

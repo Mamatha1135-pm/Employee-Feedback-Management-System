@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>My Feedback History</title></head><body>
+<h1>My Feedback History</h1>
+<form method="get"><label>Filter by status</label> <select name="status"><option value="">All</option><option value="Submitted">Submitted</option><option value="Reviewed">Reviewed</option><option value="Revision_Required">Revision Required</option><option value="Resolved">Resolved</option></select> <button type="submit">Filter</button></form>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+{% if feedbacks %}<table border="1" cellpadding="8"><tr><th>ID</th><th>Title</th><th>Category</th><th>Feedback</th><th>Input</th><th>Sentiment</th><th>Score</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+{% for feedback in feedbacks %}<tr><td>{{ feedback.id }}</td><td>{{ feedback.title }}</td><td>{{ feedback.category }}</td><td>{{ feedback.feedback_text }}</td><td>{{ feedback.input_type }}</td><td>{{ feedback.sentiment }}</td><td>{{ feedback.sentiment_score|floatformat:2 }}</td><td>{{ feedback.get_status_display }}</td><td>{{ feedback.submitted_date }}</td><td><a href="{% url 'feedback_respond' feedback.id %}">View responses</a>{% if feedback.status == 'Revision_Required' %}<br><a href="{% url 'revise_feedback' feedback.id %}">Revise</a>{% endif %}</td></tr>{% endfor %}</table>{% else %}<p>No feedback submitted yet.</p>{% endif %}
+<p><a href="{% url 'submit_feedback' %}">Submit New Feedback</a> | <a href="{% url 'employee_dashboard' %}">Dashboard</a></p>
+</body></html>

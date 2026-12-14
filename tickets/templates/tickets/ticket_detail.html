@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Details</title>
+</head>
+<body>
+
+<h1>Ticket Details</h1>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<h2>Ticket Information</h2>
+
+<p><b>Ticket Number:</b> {{ ticket.ticket_number }}</p>
+<p><b>Employee:</b>
+    {% if ticket.feedback and ticket.feedback.is_anonymous %}
+        Anonymous
+    {% else %}
+        {{ ticket.employee.name }}
+    {% endif %}
+</p>
+<p><b>Subject:</b> {{ ticket.subject }}</p>
+<p><b>Description:</b> {{ ticket.description }}</p>
+<p><b>Department:</b> {{ ticket.department|default:'-' }}</p>
+<p><b>Category:</b> {{ ticket.category|default:'-' }}</p>
+<p><b>Priority:</b> {{ ticket.priority }}</p>
+<p><b>Status:</b> {{ ticket.status }}</p>
+<p><b>Due date:</b> {{ ticket.due_date|default:'-' }}</p>
+
+{% if ticket.attachment %}
+    <p><a href="{{ ticket.attachment.url }}" target="_blank">View attachment</a></p>
+{% endif %}
+
+{% if ticket.resolution_details %}
+    <p><b>Resolution details:</b> {{ ticket.resolution_details }}</p>
+{% endif %}
+
+<hr>
+
+<h3>Update Ticket</h3>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="update_status">
+
+    <label>Status:</label>
+    <select name="status" required>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if ticket.status == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Resolution details:</label><br>
+    <textarea name="resolution_details" rows="4" cols="50">{{ ticket.resolution_details }}</textarea>
+
+    <br><br>
+
+    <label>Update note:</label><br>
+    <input type="text" name="status_note">
+
+    <br><br>
+    <button type="submit">Update Ticket</button>
+</form>
+
+<hr>
+
+<h2>Conversation</h2>
+
+{% for item in ticket_messages %}
+    <p><b>{{ item.display_sender }}:</b></p>
+    <p>{{ item.message }}</p>
+    <p>{{ item.created_date }}</p>
+    <hr>
+{% empty %}
+    <p>No replies yet.</p>
+{% endfor %}
+
+<h2>Send a Reply</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="send_reply">
+
+    <textarea name="message" rows="5" cols="50" required></textarea>
+    <br><br>
+    <button type="submit">Send Reply</button>
+</form>
+
+<br>
+<a href="{% url 'manager_tickets' %}">Back to Department Tickets</a>
+
+</body>
+</html>

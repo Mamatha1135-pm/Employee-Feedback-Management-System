@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Notifications</title>
+</head>
+<body>
+
+    <h1>My Notifications</h1>
+
+    <hr>
+
+    {% for notification in notifications %}
+
+        <div>
+            <p>{{ notification.message }}</p>
+
+            <small>
+                {{ notification.created_date }}
+            </small>
+
+            {% if notification.is_read %}
+
+                <span> - Read</span>
+
+            {% else %}
+
+                <span> - Unread</span>
+
+                <form method="POST" action="{% url 'mark_as_read' notification.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Mark as Read</button>
+                </form>
+
+            {% endif %}
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <p>You have no notifications.</p>
+
+    {% endfor %}
+
+    <a href="{% url 'home' %}">Back to Home</a>
+
+</body>
+</html>
