@@ -1,69 +1,317 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #263247;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #172554;
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .sidebar h3 {
+            font-size: 12px;
+            color: #a5b4d4;
+            text-transform: uppercase;
+            margin: 20px 10px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 13px 12px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #334785;
+            color: white;
+        }
+
+        .sidebar .logout {
+            margin-top: auto;
+            background: #b91c1c;
+            text-align: center;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+            color: #172554;
+        }
+
+        .profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            font-size: 14px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #1e40af, #2563eb);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #e0eaff;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e8edf5;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 18px rgba(0,0,0,0.08);
+        }
+
+        .card-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #172554;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .card a {
+            display: inline-block;
+            color: #2563eb;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 5px 12px 0 0;
+            font-size: 14px;
+        }
+
+        .card a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .sidebar .logout {
+                margin-top: 15px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Welcome to Employee Dashboard</h1>
+<div class="layout">
 
-    <p>Hello, {{ request.user.name }}!</p>
+    <aside class="sidebar">
 
-    <p>You are logged in as an Employee.</p>
+        <div class="brand">🏢 Employee Portal</div>
 
-    <hr>
+        <h3>Main Menu</h3>
 
-    <h2>Feedback Management</h2>
+        <a href="{% url 'submit_feedback' %}">📝 Submit Feedback</a>
+        <a href="{% url 'feedback_history' %}">📋 My Feedback History</a>
 
-    <ul>
-        <li>
-            <a href="{% url 'submit_feedback' %}">
-                Submit Feedback
-            </a>
-        </li>
+        <h3>Ticket Management</h3>
 
-        <li>
-            <a href="{% url 'feedback_history' %}">
-                My Feedback History
-            </a>
-        </li>
-    </ul>
+        <a href="{% url 'raise_ticket' %}">🎫 Raise a Ticket</a>
+        <a href="{% url 'my_tickets' %}">📂 My Tickets</a>
 
-    <hr>
+        <h3>Other Services</h3>
 
-    <h2>Ticket Management</h2>
+        <a href="{% url 'announcement_list' %}">📢 Announcements</a>
+        <a href="{% url 'notification_list' %}">
+            🔔 My Notifications ({{ unread_count }})
+        </a>
 
-    <ul>
-        <li>
-            <a href="{% url 'raise_ticket' %}">
-                Raise a Ticket
-            </a>
-        </li>
+        <a href="{% url 'logout' %}" class="logout">↪ Logout</a>
 
-        <li>
-            <a href="{% url 'my_tickets' %}">
-                My Tickets
-            </a>
-        </li>
-    </ul>
+    </aside>
 
-    <h2>Other Services</h2>
+    <main class="main">
 
-    <ul>
-        <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+        <div class="topbar">
+            <h1>Employee Dashboard</h1>
 
-        <li>
-            <a href="{% url 'notification_list' %}">
-                My Notifications ({{ unread_count }})
-            </a>
-        </li>
-    </ul>
+            <div class="profile">
+                👤 {{ request.user.name }}
+            </div>
+        </div>
 
-    <hr>
+        <section class="welcome">
+            <h2>Welcome, {{ request.user.name }}! 👋</h2>
+            <p>
+                Welcome to your employee portal. Manage your feedback,
+                track tickets and stay updated with important announcements.
+            </p>
+        </section>
 
-    <a href="{% url 'logout' %}">Logout</a>
+        <h2 class="section-title">Your Services</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <div class="card-icon">📝</div>
+                <h3>Feedback Management</h3>
+                <p>
+                    Share your opinions and review the status
+                    of your previously submitted feedback.
+                </p>
+                <a href="{% url 'submit_feedback' %}">Submit Feedback →</a>
+                <a href="{% url 'feedback_history' %}">View History →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🎫</div>
+                <h3>Ticket Management</h3>
+                <p>
+                    Report workplace issues and track the progress
+                    of your support requests.
+                </p>
+                <a href="{% url 'raise_ticket' %}">Raise a Ticket →</a>
+                <a href="{% url 'my_tickets' %}">View My Tickets →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📢</div>
+                <h3>Announcements</h3>
+                <p>
+                    Stay informed about important company
+                    announcements and updates.
+                </p>
+                <a href="{% url 'announcement_list' %}">View Announcements →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🔔</div>
+                <h3>Notifications</h3>
+                <p>
+                    Check your latest updates and notifications
+                    about feedback and tickets.
+                </p>
+                <a href="{% url 'notification_list' %}">
+                    View Notifications ({{ unread_count }}) →
+                </a>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Employee Feedback Management System
+        </div>
+
+    </main>
+
+</div>
 
 </body>
 </html>

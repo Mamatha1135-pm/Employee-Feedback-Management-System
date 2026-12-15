@@ -5,32 +5,419 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Feedback System - Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff, #e0e7ff);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 540px;
+            display: flex;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(23, 37, 84, 0.15);
+        }
+
+        .left-panel {
+            width: 45%;
+            background: linear-gradient(145deg, #172554, #1d4ed8);
+            color: white;
+            padding: 55px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo {
+            font-size: 42px;
+            margin-bottom: 25px;
+        }
+
+        .left-panel h1 {
+            font-size: 29px;
+            line-height: 1.4;
+            margin-bottom: 18px;
+        }
+
+        .left-panel p {
+            color: #dbeafe;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .features {
+            margin-top: 35px;
+            line-height: 2.5;
+            color: #e0eaff;
+            font-size: 14px;
+        }
+
+        .right-panel {
+            width: 55%;
+            padding: 45px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .right-panel h2 {
+            font-size: 28px;
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group > label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 9px;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Role selection */
+
+        .role-heading {
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+
+        .role-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .role-option input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .role-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 14px 5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #334155;
+        }
+
+        .role-card span {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .role-card strong {
+            font-size: 12px;
+        }
+
+        .role-option input:checked + .role-card {
+            border: 2px solid #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .role-option input:focus-visible + .role-card {
+            outline: 3px solid #93c5fd;
+        }
+
+        .role-card:hover {
+            border-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #2563eb;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #2563eb;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 700px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .left-panel,
+            .right-panel {
+                width: 100%;
+                padding: 35px 25px;
+            }
+
+            .left-panel h1 {
+                font-size: 24px;
+            }
+
+            .right-panel h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Employee Feedback Management System</h1>
-    <p>Login to your account</p>
+<div class="login-container">
 
-    <form method="POST">
-        {% csrf_token %}
+    <div class="left-panel">
 
-        <label>Email Address</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+        <div class="logo">🏢</div>
 
-        <br><br>
+        <h1>Employee Feedback Management System</h1>
 
-        <label>Password</label>
-        <input type="password" name="password" placeholder="Enter your password" required>
+        <p>
+            A smarter workplace starts with better communication.
+            Share feedback, track concerns and stay connected
+            with your organization.
+        </p>
 
-        <br><br>
+        <div class="features">
+            ✓ Employee Feedback Management<br>
+            ✓ Sentiment Analysis<br>
+            ✓ Ticket Management<br>
+            ✓ Notifications & Announcements<br>
+            ✓ Analytics and Reports
+        </div>
 
-        <button type="submit">Login</button>
-    </form>
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+    </div>
+
+    <div class="right-panel">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="subtitle">
+            Login to your account to continue.
+        </p>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p class="role-heading">Select Your Account Type</p>
+
+            <div class="role-options">
+
+                <div class="role-option">
+                    <input
+                        type="radio"
+                        id="role-admin"
+                        name="role"
+                        value="Admin"
+                        required
+                    >
+                    <label for="role-admin" class="role-card">
+                        <span>⚙️</span>
+                        <strong>Admin</strong>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input
+                        type="radio"
+                        id="role-employee"
+                        name="role"
+                        value="Employee"
+                        required
+                    >
+                    <label for="role-employee" class="role-card">
+                        <span>👤</span>
+                        <strong>Employee</strong>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input
+                        type="radio"
+                        id="role-manager"
+                        name="role"
+                        value="Manager_HR"
+                        required
+                    >
+                    <label for="role-manager" class="role-card">
+                        <span>👔</span>
+                        <strong>Manager / HR</strong>
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword()"
+                    >
+                        SHOW
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login →
+            </button>
+
+        </form>
+
+        <div class="footer">
+            Employee Feedback Management System
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+        const button = document.querySelector(".toggle-password");
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "HIDE";
+        } else {
+            password.type = "password";
+            button.textContent = "SHOW";
+        }
+    }
+</script>
 
 </body>
 </html>
