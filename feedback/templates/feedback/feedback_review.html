@@ -22,7 +22,6 @@
     </p>
 
     <p><b>Category:</b> {{ feedback.category }}</p>
-
     <p><b>Feedback:</b> {{ feedback.feedback_text }}</p>
 
     <p>
@@ -42,10 +41,24 @@
     <form method="post">
         {% csrf_token %}
 
-        <label><b>Select Feedback Status:</b></label>
+        <label><b>Action Taken:</b></label>
         <br>
 
         <select name="action" required>
+            <option value="">Select Action</option>
+            <option value="No_Action">No Action</option>
+            <option value="Follow_Up">Follow Up</option>
+            <option value="Escalated">Escalated</option>
+            <option value="Resolved">Resolved</option>
+        </select>
+
+        <br><br>
+
+        <label><b>Review Status:</b></label>
+        <br>
+
+        <select name="review_status" required>
+            <option value="">Select Review Status</option>
             <option value="Reviewed">Reviewed</option>
             <option value="Revision_Required">Revision Required</option>
             <option value="Resolved">Resolved</option>
@@ -53,7 +66,7 @@
 
         <br><br>
 
-        <label><b>Manager's Response to Employee:</b></label>
+        <label><b>Manager's Comments:</b></label>
         <br>
 
         <textarea
@@ -66,8 +79,36 @@
 
         <br><br>
 
-        <button type="submit">Submit Review and Response</button>
+        <button type="submit">Submit Review</button>
     </form>
+
+    <hr>
+
+    <h3>Review History</h3>
+
+    {% if reviews %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Reviewer</th>
+                <th>Action Taken</th>
+                <th>Review Status</th>
+                <th>Comments</th>
+                <th>Date</th>
+            </tr>
+
+            {% for review in reviews %}
+            <tr>
+                <td>{{ review.reviewer.name|default:review.reviewer.username }}</td>
+                <td>{{ review.get_action_display }}</td>
+                <td>{{ review.get_review_status_display }}</td>
+                <td>{{ review.comments }}</td>
+                <td>{{ review.created_date|date:"d-m-Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No review history available.</p>
+    {% endif %}
 
     <br>
 

@@ -16,4 +16,5 @@ urlpatterns = [
     views.employee_ticket_detail,
     name='employee_ticket_detail'
 ),
+    path('admin-tickets/', views.admin_tickets, name='admin_tickets'),
 ]

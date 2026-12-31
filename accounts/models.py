@@ -43,6 +43,17 @@ class User(AbstractUser):
         auto_now_add=True
     )
 
+    admin_approval_status = models.CharField(
+        max_length=20,
+        choices=[
+            ('Not Required', 'Not Required'),
+            ('Pending', 'Pending'),
+            ('Approved', 'Approved'),
+            ('Rejected', 'Rejected'),
+        ],
+        default='Not Required'
+    )
+
     USERNAME_FIELD = 'email'
 
     REQUIRED_FIELDS = ['username', 'name', 'mobile']

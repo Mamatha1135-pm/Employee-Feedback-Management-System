@@ -30,3 +30,14 @@ def mark_as_read(request, notification_id):
     notification.save()
 
     return redirect('notification_list')
+
+@login_required
+def mark_all_as_read(request):
+
+    if request.method == 'POST':
+        Notification.objects.filter(
+            recipient=request.user,
+            is_read=False
+        ).update(is_read=True)
+
+    return redirect('notification_list')

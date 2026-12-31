@@ -1,33 +1,441 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Submit Feedback</title></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Submit Feedback</title>
+</head>
+
 <body>
+
 <h1>Submit Employee Feedback</h1>
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
-<label>Feedback title</label><br><input type="text" name="title" maxlength="200" placeholder="Enter a short title"><br><br>
-<label>Category</label><br><select name="category" required><option value="">-- Select Category --</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.category_name }}</option>{% endfor %}</select><br><br>
-<label>Input type</label><br><select id="inputType" name="input_type"><option value="Text">Text</option><option value="Voice">Voice</option></select><br><br>
-<label>Your feedback / voice transcription</label><br><textarea id="feedbackText" name="feedback_text" rows="7" cols="60" required></textarea><br>
-<p><button type="button" id="startVoice">Start voice typing</button> <button type="button" id="stopVoice">Stop</button> <span id="voiceStatus"></span></p>
-<p><small>Voice typing uses your browser's speech recognition. Please check the transcription before submitting.</small></p>
-<label>Optional audio recording file</label><br><input type="file" name="audio_file" accept="audio/*"><br><br>
-<label>Recording duration (seconds)</label><br><input type="number" name="duration_seconds" min="0" value="0"><br><br>
-<label><input type="checkbox" name="is_anonymous"> Submit as Anonymous</label><br><br>
-<button type="submit">Submit Feedback</button>
+
+{% for message in messages %}
+    <p>{{ message }}</p>
+{% endfor %}
+
+<form method="post" enctype="multipart/form-data" id="feedbackForm">
+    {% csrf_token %}
+
+    <label>Feedback Title</label><br>
+    <input type="text" name="title" maxlength="200"
+           placeholder="Enter a short title"><br><br>
+
+    <label>Category</label><br>
+    <select name="category" required>
+        <option value="">-- Select Category --</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}">
+                {{ category.category_name }}
+            </option>
+        {% endfor %}
+    </select><br><br>
+
+    <label>Input Type</label><br>
+    <select id="inputType" name="input_type">
+        <option value="Text">Text</option>
+        <option value="Voice">Voice</option>
+    </select><br><br>
+
+    <label>Your Feedback / Voice Transcript</label><br>
+    <textarea id="feedbackText" name="feedback_text"
+              rows="7" cols="60" required></textarea>
+
+    <p>
+        <button type="button" id="startVoice">Start Voice Typing</button>
+        <button type="button" id="stopVoice">Stop Voice Typing</button>
+        <span id="voiceStatus"></span>
+    </p>
+
+    <hr>
+
+    <h3>Audio Recording</h3>
+
+    <button type="button" id="startRecording">Start Recording</button>
+    <button type="button" id="stopRecording" disabled>Stop Recording</button>
+
+    <p id="recordingStatus">Recording not started.</p>
+
+    <label>Upload Audio (if already recorded)</label><br>
+    <input type="file" id="audioFile" name="audio_file"
+           accept="audio/*"><br><br>
+
+    <label>Recording Duration (seconds)</label><br>
+    <input type="number" id="duration"
+           name="duration_seconds" value="0" readonly>
+
+    <br><br>
+
+    <audio id="audioPreview" controls style="display:none;"></audio>
+    <br><br>
+
+    <button type="button" id="transcribeAudio">
+        Transcribe Audio to Text
+    </button>
+
+    <p id="transcriptionStatus"></p>
+
+    <hr>
+
+    <p>
+        <label>
+            <input type="checkbox" name="transcript_confirmed"
+                   id="transcriptConfirmed">
+            I have checked and confirmed that my voice transcript
+            is correct.
+        </label>
+    </p>
+
+    <label>
+        <input type="checkbox" name="is_anonymous">
+        Submit as Anonymous
+    </label>
+
+    <br><br>
+
+    <button type="submit">Submit Feedback</button>
+
 </form>
-<p><a href="{% url 'employee_dashboard' %}">Back to Dashboard</a></p>
+
+<p>
+    <a href="{% url 'employee_dashboard' %}">
+        Back to Dashboard
+    </a>
+</p>
+
 <script>
 let recognition;
-const statusText = document.getElementById('voiceStatus');
+let mediaRecorder;
+let audioChunks = [];
+let recordingStart = 0;
+let recordingTimer;
+let audioUrl = null;
+
 const textArea = document.getElementById('feedbackText');
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const inputType = document.getElementById('inputType');
+const audioFile = document.getElementById('audioFile');
+const durationInput = document.getElementById('duration');
+const statusText = document.getElementById('voiceStatus');
+const recordingStatus = document.getElementById('recordingStatus');
+const audioPreview = document.getElementById('audioPreview');
+
+
+// Browser speech recognition
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
 if (SpeechRecognition) {
-  recognition = new SpeechRecognition(); recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-IN';
-  recognition.onresult = (event) => { let finalText = ''; for (let i = 0; i < event.results.length; i++) { if (event.results[i].isFinal) finalText += event.results[i][0].transcript + ' '; } if (finalText) textArea.value = (textArea.value + ' ' + finalText).trim(); };
-  recognition.onerror = () => statusText.textContent = 'Voice recognition error. You can type the feedback instead.';
-  recognition.onend = () => statusText.textContent = 'Voice typing stopped.';
-} else { document.getElementById('startVoice').disabled = true; statusText.textContent = 'Speech recognition is not supported in this browser.'; }
-document.getElementById('startVoice').onclick = () => { if (recognition) { recognition.start(); statusText.textContent = 'Listening...'; document.getElementById('inputType').value = 'Voice'; } };
-document.getElementById('stopVoice').onclick = () => { if (recognition) recognition.stop(); };
+
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-IN';
+
+    recognition.onresult = function(event) {
+
+        let finalText = '';
+        let interimText = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+
+            if (event.results[i].isFinal) {
+                finalText += event.results[i][0].transcript + ' ';
+            } else {
+                interimText += event.results[i][0].transcript;
+            }
+        }
+
+        if (finalText) {
+            textArea.value =
+                (textArea.value + ' ' + finalText).trim();
+        }
+
+        statusText.textContent = interimText
+            ? 'Listening: ' + interimText
+            : 'Listening...';
+    };
+
+    recognition.onerror = function() {
+        statusText.textContent =
+            'Speech recognition error. You can type your transcript.';
+    };
+
+    recognition.onend = function() {
+        statusText.textContent = 'Voice typing stopped.';
+    };
+
+} else {
+
+    document.getElementById('startVoice').disabled = true;
+
+    statusText.textContent =
+        'Speech recognition is not supported in this browser.';
+}
+
+document.getElementById('startVoice').onclick = function() {
+
+    if (recognition) {
+
+        inputType.value = 'Voice';
+        recognition.start();
+        statusText.textContent = 'Listening...';
+    }
+};
+
+document.getElementById('stopVoice').onclick = function() {
+
+    if (recognition) {
+        recognition.stop();
+    }
+};
+
+
+// Browser audio recording
+document.getElementById('startRecording').onclick =
+async function() {
+
+    try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        audioChunks = [];
+
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = function(event) {
+
+            if (event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = function() {
+
+            const audioBlob = new Blob(audioChunks, {
+                type: mediaRecorder.mimeType
+            });
+
+            const extension =
+                mediaRecorder.mimeType.includes('ogg') ? 'ogg' :
+                mediaRecorder.mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+            const audio = new File(
+                [audioBlob],
+                'voice-recording.' + extension,
+                {type: mediaRecorder.mimeType}
+            );
+
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(audio);
+            audioFile.files = dataTransfer.files;
+
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl);
+            }
+
+            audioUrl = URL.createObjectURL(audioBlob);
+
+            audioPreview.src = audioUrl;
+            audioPreview.style.display = 'block';
+
+            const seconds = Math.max(
+                1,
+                Math.round((Date.now() - recordingStart) / 1000)
+            );
+
+            durationInput.value = seconds;
+
+            recordingStatus.textContent =
+                'Recording saved. Duration: ' + seconds + ' seconds.';
+
+            stream.getTracks().forEach(track => track.stop());
+        };
+
+        recordingStart = Date.now();
+
+        mediaRecorder.start();
+
+        inputType.value = 'Voice';
+
+        document.getElementById('startRecording').disabled = true;
+        document.getElementById('stopRecording').disabled = false;
+
+        recordingStatus.textContent = 'Recording...';
+
+    } catch (error) {
+
+        recordingStatus.textContent =
+            'Microphone access failed. Please allow microphone permission.';
+    }
+};
+
+
+document.getElementById('stopRecording').onclick = function() {
+
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+
+        mediaRecorder.stop();
+
+        document.getElementById('startRecording').disabled = false;
+        document.getElementById('stopRecording').disabled = true;
+    }
+};
+
+
+// Preview an uploaded audio file and read its duration
+audioFile.addEventListener('change', function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    inputType.value = 'Voice';
+
+    if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+    }
+
+    audioUrl = URL.createObjectURL(file);
+
+    audioPreview.src = audioUrl;
+    audioPreview.style.display = 'block';
+
+    const temporaryAudio = new Audio();
+
+    temporaryAudio.src = audioUrl;
+
+    temporaryAudio.onloadedmetadata = function() {
+
+        if (Number.isFinite(temporaryAudio.duration)) {
+
+            durationInput.value =
+                Math.max(1, Math.round(temporaryAudio.duration));
+        }
+    };
+});
+
+// Actual English audio transcription using Vosk
+
+document.getElementById('transcribeAudio').onclick =
+async function() {
+
+    if (!audioFile.files.length) {
+        alert('Please record or upload an audio file first.');
+        return;
+    }
+
+    const button = this;
+    const transcriptionStatus =
+        document.getElementById('transcriptionStatus');
+
+    button.disabled = true;
+
+    transcriptionStatus.textContent =
+        'Transcribing audio... Please wait.';
+
+    const formData = new FormData();
+
+    formData.append('audio_file', audioFile.files[0]);
+
+    const csrfToken = document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+    try {
+
+        const response = await fetch(
+            "{% url 'transcribe_audio' %}",
+            {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Transcription failed.');
+        }
+
+        textArea.value = result.transcript;
+
+        document.getElementById(
+            'transcriptConfirmed'
+        ).checked = false;
+
+        transcriptionStatus.textContent =
+            'Transcription completed. Please check and correct your transcript.';
+
+    } catch (error) {
+
+        transcriptionStatus.textContent =
+            error.message;
+
+    } finally {
+
+        button.disabled = false;
+    }
+};
+
+
+// Require confirmation again whenever transcript changes
+
+textArea.addEventListener('input', function() {
+
+    document.getElementById(
+        'transcriptConfirmed'
+    ).checked = false;
+
+});
+
+// Validate voice feedback before submission
+document.getElementById('feedbackForm').addEventListener(
+    'submit',
+    function(event) {
+
+        if (inputType.value === 'Voice') {
+
+            if (!audioFile.files.length) {
+
+                event.preventDefault();
+
+                alert('Please record or upload an audio file.');
+                return;
+            }
+
+            if (!textArea.value.trim()) {
+
+                event.preventDefault();
+
+                alert('Please provide your voice transcript.');
+                return;
+            }
+
+            if (!document.getElementById('transcriptConfirmed').checked) {
+
+                event.preventDefault();
+
+                alert('Please confirm your transcript before submission.');
+                return;
+            }
+
+            if (parseInt(durationInput.value) <= 0) {
+
+                event.preventDefault();
+
+                alert('Please provide a valid audio recording.');
+                return;
+            }
+        }
+    }
+);
+
 </script>
-</body></html>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Announcement</title>
+</head>
+<body>
+
+<h1>Delete Announcement</h1>
+
+<p>Are you sure you want to delete "{{ announcement.title }}"?</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit">Yes, Delete</button>
+</form>
+
+<br>
+<a href="{% url 'announcement_manage' %}">Cancel</a>
+
+</body>
+</html>

@@ -71,6 +71,44 @@
             color: #1d4ed8;
         }
 
+
+        .filter-section {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+            align-items: center;
+        }
+
+        .filter-section input,
+        .filter-section select {
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 13px;
+            background: white;
+            min-width: 180px;
+        }
+
+        .search-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 11px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
         .table-wrapper {
             overflow-x: auto;
         }
@@ -151,6 +189,42 @@
 
     </div>
 
+    <form method="GET" class="filter-section">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search name or username"
+            value="{{ search_query }}"
+        >
+
+        <select name="department">
+            <option value="">All Departments</option>
+
+            {% for department in departments %}
+                <option value="{{ department.id }}"
+                    {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}>
+                    {{ department.department_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
+                Active
+            </option>
+            <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>
+                Inactive
+            </option>
+        </select>
+
+        <button type="submit" class="search-btn">Search / Filter</button>
+
+        <a href="{% url 'view_users' %}" class="clear-btn">Clear</a>
+
+    </form>
+    
     <div class="table-wrapper">
 
         <table>
@@ -199,6 +273,12 @@
                         <td>
                             <a href="{% url 'edit_user' user.id %}" class="edit-btn">
                                 Edit
+                            </a>
+
+                            <a href="{% url 'admin_reset_password' user.id %}"
+                            class="edit-btn"
+                            style="background: #fee2e2; color: #b91c1c; margin-top: 5px;">
+                                Reset Password
                             </a>
                         </td>
                     </tr>

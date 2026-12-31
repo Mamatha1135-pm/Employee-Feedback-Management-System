@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Announcements</title>
+</head>
+<body>
+
+<h1>Manage Announcements</h1>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<a href="{% url 'announcement_create' %}">+ Create Announcement</a>
+
+<hr>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Title</th>
+        <th>Audience</th>
+        <th>Department</th>
+        <th>Status</th>
+        <th>Created Date</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for item in announcements %}
+    <tr>
+        <td>{{ item.title }}</td>
+        <td>{{ item.get_audience_display }}</td>
+        <td>{{ item.department|default:"All Departments" }}</td>
+        <td>
+            {% if item.is_published %}
+                Published
+            {% else %}
+                Unpublished
+            {% endif %}
+        </td>
+        <td>{{ item.created_date }}</td>
+        <td>
+            <a href="{% url 'announcement_edit' item.id %}">Edit</a>
+
+            <form method="POST" action="{% url 'announcement_toggle_publish' item.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    {% if item.is_published %}Unpublish{% else %}Publish{% endif %}
+                </button>
+            </form>
+
+            <a href="{% url 'announcement_delete' item.id %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No announcements created yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+<a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a>
+
+</body>
+</html>

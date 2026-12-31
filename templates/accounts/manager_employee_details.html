@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fc;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2, h3 {
+            color: #263b80;
+        }
+
+        .details p {
+            margin: 12px 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #eef2ff;
+            color: #263b80;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #263b80;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a href="{% url 'manager_employee_directory' %}" class="back-link">
+        Back to Employee Directory
+    </a>
+
+    <div class="card">
+        <h2>Employee Details</h2>
+
+        <div class="details">
+            <p><strong>Name:</strong> {{ employee.name }}</p>
+            <p><strong>Username:</strong> {{ employee.username }}</p>
+            <p><strong>Email:</strong> {{ employee.email }}</p>
+            <p><strong>Mobile:</strong> {{ employee.mobile }}</p>
+            <p><strong>Department:</strong> {{ employee.department }}</p>
+            <p><strong>Designation:</strong> {{ employee.designation }}</p>
+            <p><strong>Joining Date:</strong> {{ employee.joining_date|default:"Not provided" }}</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Identified Feedback History</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Feedback</th>
+                        <th>Input Type</th>
+                        <th>Sentiment</th>
+                        <th>Status</th>
+                        <th>Submitted Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for feedback in feedbacks %}
+                    <tr>
+                        <td>{{ feedback.title }}</td>
+                        <td>{{ feedback.category|default:"Not assigned" }}</td>
+                        <td>{{ feedback.feedback_text }}</td>
+                        <td>{{ feedback.input_type }}</td>
+                        <td>{{ feedback.sentiment }}</td>
+                        <td>{{ feedback.status }}</td>
+                        <td>{{ feedback.submitted_date|date:"d-m-Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No identified feedback available for this employee.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

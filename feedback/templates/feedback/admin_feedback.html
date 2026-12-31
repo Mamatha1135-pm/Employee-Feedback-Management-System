@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Feedback Monitoring</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #334155;
+        }
+
+        .container {
+            width: 100%;
+            background: #fff;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0 0 18px;
+            color: #334155;
+        }
+
+        /* Feedback filters */
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+
+        .filter-section input,
+        .filter-section select {
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+            color: #334155;
+        }
+
+        .filter-section button {
+            padding: 9px 15px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filter-section a {
+            padding: 9px 15px;
+            background: #e2e8f0;
+            color: #334155;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        /* Compact table */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+
+        thead {
+            background: #64748b;
+            color: white;
+        }
+
+        th {
+            padding: 10px 6px;
+            font-size: 11px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 9px 6px;
+            font-size: 11px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* Compact audio player */
+        audio {
+            width: 125px;
+            height: 30px;
+            display: block;
+        }
+
+        /* Feedback text */
+        .feedback-text {
+            min-width: 100px;
+            max-width: 180px;
+            white-space: normal;
+            line-height: 1.4;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 7px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .positive {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .negative {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .neutral {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-default {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        /* Action */
+        .action-link {
+            display: inline-block;
+            padding: 6px 8px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .action-link:hover {
+            background: #475569;
+        }
+
+        /* Review history */
+        .review-details {
+            min-width: 125px;
+        }
+
+        .review-details summary {
+            cursor: pointer;
+            padding: 6px;
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 4px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .review-item {
+            padding: 7px;
+            margin-top: 5px;
+            background: #f8fafc;
+            border-left: 3px solid #64748b;
+            border-radius: 4px;
+            line-height: 1.4;
+        }
+
+        .review-item p {
+            margin: 3px 0;
+            font-size: 10px;
+        }
+
+        .review-item small {
+            color: #64748b;
+        }
+
+        .no-reviews {
+            display: block;
+            padding: 5px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Admin Feedback Monitoring</h1>
+
+    <form method="GET" class="filter-section">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search employee"
+            value="{{ search }}"
+        >
+
+        <input
+            type="date"
+            name="date_from"
+            value="{{ date_from }}"
+            title="From Date"
+        >
+
+        <input
+            type="date"
+            name="date_to"
+            value="{{ date_to }}"
+            title="To Date"
+        >
+
+        <select name="department">
+            <option value="">All Departments</option>
+            {% for department in departments %}
+                <option value="{{ department.id }}"
+                    {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}>
+                    {{ department.department_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}"
+                    {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="input_type">
+            <option value="">All Input Types</option>
+            <option value="Text" {% if selected_input_type == 'Text' %}selected{% endif %}>Text</option>
+            <option value="Voice" {% if selected_input_type == 'Voice' %}selected{% endif %}>Voice</option>
+        </select>
+
+        <select name="sentiment">
+            <option value="">All Sentiments</option>
+            <option value="Positive" {% if selected_sentiment == 'Positive' %}selected{% endif %}>Positive</option>
+            <option value="Negative" {% if selected_sentiment == 'Negative' %}selected{% endif %}>Negative</option>
+            <option value="Neutral" {% if selected_sentiment == 'Neutral' %}selected{% endif %}>Neutral</option>
+            <option value="Pending" {% if selected_sentiment == 'Pending' %}selected{% endif %}>Pending</option>
+        </select>
+
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="Submitted" {% if selected_status == 'Submitted' %}selected{% endif %}>Submitted</option>
+            <option value="Reviewed" {% if selected_status == 'Reviewed' %}selected{% endif %}>Reviewed</option>
+            <option value="Revision_Required" {% if selected_status == 'Revision_Required' %}selected{% endif %}>Revision Required</option>
+            <option value="Resolved" {% if selected_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="{% url 'admin_feedback' %}">Clear</a>
+
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Employee</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Title</th>
+                    <th>Feedback</th>
+                    <th>Input Type</th>
+                    <th>Audio Recording</th>
+                    <th>Sentiment</th>
+                    <th>Status</th>
+                    <th>Submitted Date</th>
+                    <th>Action</th>
+                    <th>Review History</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for feedback in feedbacks %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {% if feedback.is_anonymous %}
+                            Anonymous
+                        {% else %}
+                            {{ feedback.employee.name|default:feedback.employee.username }}
+                        {% endif %}
+                    </td>
+
+                    <td>{{ feedback.category }}</td>
+
+                    <td>{{ feedback.department }}</td>
+
+                    <td>{{ feedback.title }}</td>
+
+                    <td class="feedback-text">
+                        {% if feedback.input_type == 'Text' %}
+                            {{ feedback.feedback_text }}
+                        {% elif feedback.input_type == 'Voice' and feedback.voice_record.transcription_text %}
+                            {{ feedback.voice_record.transcription_text }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>{{ feedback.input_type }}</td>
+
+                    <td>
+                        {% if feedback.input_type == 'Voice' %}
+                            {% if feedback.voice_record.audio_file %}
+                                <audio controls preload="none" style="width: 130px; height: 30px;">
+                                    <source src="{{ feedback.voice_record.audio_file.url }}" type="audio/webm">
+                                    Your browser does not support audio playback.
+                                </audio>
+                            {% else %}
+                                No recording
+                            {% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if feedback.sentiment == 'Positive' %}
+                            <span class="badge positive">Positive</span>
+                        {% elif feedback.sentiment == 'Negative' %}
+                            <span class="badge negative">Negative</span>
+                        {% elif feedback.sentiment == 'Neutral' %}
+                            <span class="badge neutral">Neutral</span>
+                        {% else %}
+                            <span class="badge pending">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if feedback.status == 'Resolved' %}
+                            <span class="badge resolved">
+                                {{ feedback.get_status_display }}
+                            </span>
+                        {% else %}
+                            <span class="badge status-default">
+                                {{ feedback.get_status_display }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ feedback.submitted_date|date:"d-m-Y" }}
+                    </td>
+
+                    <td>
+                        {% if feedback.sentiment == 'Pending' %}
+                            <a class="action-link"
+                               href="{% url 'analyze_sentiment' feedback.id %}">
+                                Analyze
+                            </a>
+                        {% else %}
+                            Already Analyzed
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <details class="review-details">
+
+                            <summary>
+                                Reviews ({{ feedback.reviews.all|length }})
+                            </summary>
+
+                            {% for review in feedback.reviews.all %}
+
+                                <div class="review-item">
+
+                                    <strong>
+                                        {{ review.reviewer.name|default:review.reviewer.username }}
+                                    </strong>
+
+                                    <p>
+                                        Action: {{ review.get_action_display }}
+                                    </p>
+
+                                    <p>
+                                        Status: {{ review.get_review_status_display }}
+                                    </p>
+
+                                    <p>
+                                        Comments:
+                                        {{ review.comments|default:"No comments" }}
+                                    </p>
+
+                                    <small>
+                                        {{ review.created_date|date:"d-m-Y H:i" }}
+                                    </small>
+
+                                </div>
+
+                            {% empty %}
+
+                                <span class="no-reviews">
+                                    No reviews yet.
+                                </span>
+
+                            {% endfor %}
+
+                        </details>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="13" style="text-align:center;">
+                        No feedback records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

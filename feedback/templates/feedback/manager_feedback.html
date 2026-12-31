@@ -6,64 +6,163 @@
 </head>
 <body>
 
-    <h1>Department Feedback</h1>
+<h1>Department Feedback</h1>
 
-    <p>
-        Feedback submitted by employees in your department.
-        Anonymous submissions do not display employee identity.
-    </p>
+<p>
+    Feedback submitted by employees in your department.
+    Anonymous submissions do not display employee identity.
+</p>
 
-    {% if feedbacks %}
+<form method="GET">
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Employee</th>
-            <th>Category</th>
-            <th>Feedback</th>
-            <th>Sentiment</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-
-        {% for f in feedbacks %}
-        <tr>
-            <td>{{ f.id }}</td>
-            <td>{{ f.title }}</td>
-
-            <td>
-                {% if f.is_anonymous %}
-                    Anonymous
-                {% else %}
-                    {{ f.employee.name }}
-                {% endif %}
-            </td>
-
-            <td>{{ f.category }}</td>
-            <td>{{ f.feedback_text }}</td>
-            <td>{{ f.sentiment }}</td>
-            <td>{{ f.get_status_display }}</td>
-
-            <td>
-                <a href="{% url 'feedback_review' f.id %}">
-                    Review Feedback
-                </a>
-            </td>
-        </tr>
+    <label>Category:</label>
+    <select name="category">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+        <option value="{{ category.id }}"
+            {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+            {{ category.category_name }}
+        </option>
         {% endfor %}
+    </select>
 
-    </table>
+    <label>From Date:</label>
+    <input type="date" name="date_from" value="{{ date_from }}">
 
-    {% else %}
-        <p>No department feedback found.</p>
-    {% endif %}
+    <label>To Date:</label>
+    <input type="date" name="date_to" value="{{ date_to }}">
 
-    <p>
-        <a href="{% url 'manager_dashboard' %}">
-            Back to Dashboard
-        </a>
-    </p>
+    <label>Input Type:</label>
+    <select name="input_type">
+        <option value="">All</option>
+        <option value="Text" {% if selected_input_type == "Text" %}selected{% endif %}>Text</option>
+        <option value="Voice" {% if selected_input_type == "Voice" %}selected{% endif %}>Voice</option>
+    </select>
+
+    <label>Sentiment:</label>
+    <select name="sentiment">
+        <option value="">All</option>
+        <option value="Positive" {% if selected_sentiment == "Positive" %}selected{% endif %}>Positive</option>
+        <option value="Negative" {% if selected_sentiment == "Negative" %}selected{% endif %}>Negative</option>
+        <option value="Neutral" {% if selected_sentiment == "Neutral" %}selected{% endif %}>Neutral</option>
+        <option value="Pending" {% if selected_sentiment == "Pending" %}selected{% endif %}>Pending</option>
+    </select>
+
+    <label>Status:</label>
+    <select name="status">
+        <option value="">All</option>
+        <option value="Submitted" {% if selected_status == "Submitted" %}selected{% endif %}>Submitted</option>
+        <option value="Reviewed" {% if selected_status == "Reviewed" %}selected{% endif %}>Reviewed</option>
+        <option value="Revision_Required" {% if selected_status == "Revision_Required" %}selected{% endif %}>Revision Required</option>
+        <option value="Resolved" {% if selected_status == "Resolved" %}selected{% endif %}>Resolved</option>
+    </select>
+
+    <button type="submit">Apply Filters</button>
+    <a href="{% url 'manager_feedback' %}">Clear Filters</a>
+
+</form>
+
+<br>
+
+{% if feedbacks %}
+
+<table border="1" cellpadding="8">
+
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Employee</th>
+        <th>Category</th>
+        <th>Feedback</th>
+        <th>Input Type</th>
+        <th>Audio Recording</th>
+        <th>Sentiment</th>
+        <th>Sentiment Score</th>
+        <th>Analysis Method</th>
+        <th>Analysis Date</th>
+        <th>Submitted Date</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for f in feedbacks %}
+
+    <tr>
+        <td>{{ f.id }}</td>
+        <td>{{ f.title }}</td>
+
+        <td>
+            {% if f.is_anonymous %}
+                Anonymous
+            {% else %}
+                {{ f.employee.name }}
+            {% endif %}
+        </td>
+
+        <td>{{ f.category }}</td>
+        <td>{{ f.feedback_text }}</td>
+        <td>{{ f.input_type }}</td>
+
+        <td>
+            {% if f.input_type == 'Voice' %}
+                {% if f.voice_record.audio_file %}
+                    <audio controls preload="none">
+                        <source src="{% url 'play_feedback_audio' f.id %}">
+                        Your browser does not support audio playback.
+                    </audio>
+                {% else %}
+                    Audio not available
+                {% endif %}
+            {% else %}
+                Not applicable
+            {% endif %}
+        </td>
+
+        <td>{{ f.sentiment }}</td>
+
+        {% with result=f.sentiment_results.last %}
+            {% if result %}
+                <td>{{ result.score|floatformat:2 }}</td>
+                <td>{{ result.analysis_method }}</td>
+                <td>{{ result.analyzed_date|date:"d-m-Y H:i" }}</td>
+            {% else %}
+                <td>Not available</td>
+                <td>Not available</td>
+                <td>Not available</td>
+            {% endif %}
+        {% endwith %}
+
+        <td>{{ f.submitted_date|date:"d-m-Y" }}</td>
+        <td>{{ f.get_status_display }}</td>
+
+        <td>
+            {% if f.sentiment == 'Pending' %}
+                <a href="{% url 'analyze_pending_feedback' f.id %}">
+                    Analyze Sentiment
+                </a>
+                <br>
+            {% endif %}
+
+            <a href="{% url 'feedback_review' f.id %}">
+                Review Feedback
+            </a>
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+    <p>No department feedback found.</p>
+{% endif %}
+
+<p>
+    <a href="{% url 'manager_dashboard' %}">
+        Back to Dashboard
+    </a>
+</p>
 
 </body>
 </html>

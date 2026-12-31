@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pending Admin Requests</title>
+</head>
+<body>
+
+<h2>Pending Admin Registration Requests</h2>
+
+<table border="1" cellpadding="10" cellspacing="0">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Mobile</th>
+        <th>Registered Date</th>
+        <th>Action</th>
+    </tr>
+
+    {% for admin in pending_admins %}
+    <tr>
+        <td>{{ admin.name }}</td>
+        <td>{{ admin.email }}</td>
+        <td>{{ admin.mobile }}</td>
+        <td>{{ admin.registered_date }}</td>
+        <td>
+            <form method="POST">
+                {% csrf_token %}
+
+                <input type="hidden" name="admin_id" value="{{ admin.id }}">
+
+                <button type="submit" name="action" value="approve">
+                    Approve
+                </button>
+
+                <button type="submit" name="action" value="reject"
+                        onclick="return confirm('Are you sure you want to reject this request?')">
+                    Reject
+                </button>
+            </form>
+        </td>
+    </tr>
+
+    {% empty %}
+    <tr>
+        <td colspan="5">No pending Admin requests.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

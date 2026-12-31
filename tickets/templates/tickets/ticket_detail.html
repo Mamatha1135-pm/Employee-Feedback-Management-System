@@ -29,6 +29,20 @@
 <p><b>Description:</b> {{ ticket.description }}</p>
 <p><b>Department:</b> {{ ticket.department|default:'-' }}</p>
 <p><b>Category:</b> {{ ticket.category|default:'-' }}</p>
+{% if ticket.feedback %}
+    <hr>
+    <h2>Linked Feedback Details</h2>
+
+    <p><b>Feedback ID:</b> {{ ticket.feedback.id }}</p>
+    <p><b>Title:</b> {{ ticket.feedback.title }}</p>
+    <p><b>Category:</b> {{ ticket.feedback.category.category_name }}</p>
+    <p><b>Feedback:</b> {{ ticket.feedback.feedback_text }}</p>
+    <p><b>Sentiment:</b> {{ ticket.feedback.sentiment }}</p>
+
+    {% if ticket.feedback.is_anonymous %}
+        <p><b>Feedback Privacy:</b> Anonymous</p>
+    {% endif %}
+{% endif %}
 <p><b>Priority:</b> {{ ticket.priority }}</p>
 <p><b>Status:</b> {{ ticket.status }}</p>
 <p><b>Due date:</b> {{ ticket.due_date|default:'-' }}</p>
@@ -40,6 +54,63 @@
 {% if ticket.resolution_details %}
     <p><b>Resolution details:</b> {{ ticket.resolution_details }}</p>
 {% endif %}
+
+<hr>
+
+<hr>
+
+<h3>Assign / Reassign Ticket</h3>
+
+<p>Currently Assigned To: {{ ticket.assigned_to.name }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="hidden" name="action" value="reassign_ticket">
+
+    <label>Select Manager:</label>
+
+    <select name="assigned_to" required>
+        {% for manager in available_managers %}
+            <option value="{{ manager.id }}"
+                {% if ticket.assigned_to_id == manager.id %}selected{% endif %}>
+                {{ manager.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <button type="submit">Assign / Reassign Ticket</button>
+</form>
+
+<hr>
+
+<h3>Edit Priority and Due Date</h3>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="update_details">
+
+    <label>Priority:</label>
+    <select name="priority" required>
+        {% for value, label in priority_choices %}
+            <option value="{{ value }}" {% if ticket.priority == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Due Date:</label>
+    <input type="date" name="due_date"
+           value="{{ ticket.due_date|date:'Y-m-d' }}">
+
+    <br><br>
+
+    <button type="submit">Save Priority and Due Date</button>
+</form>
 
 <hr>
 
@@ -83,6 +154,25 @@
     <hr>
 {% empty %}
     <p>No replies yet.</p>
+{% endfor %}
+
+<hr>
+
+<h2>Ticket Status History</h2>
+
+{% for history in status_history %}
+    <p>
+        <strong>{{ history.old_status|default:"Created" }}</strong>
+        →
+        <strong>{{ history.new_status }}</strong>
+    </p>
+
+    <p>Changed by: {{ history.changed_by|default:"System" }}</p>
+    <p>Note: {{ history.note|default:"No note provided" }}</p>
+    <p>Date: {{ history.changed_date }}</p>
+    <hr>
+{% empty %}
+    <p>No status history available yet.</p>
 {% endfor %}
 
 <h2>Send a Reply</h2>

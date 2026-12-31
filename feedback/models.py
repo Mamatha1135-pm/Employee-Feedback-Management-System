@@ -59,10 +59,37 @@ class SentimentResult(models.Model):
 
 
 class FeedbackReview(models.Model):
-    feedback = models.ForeignKey(Feedback, on_delete=models.CASCADE, related_name='reviews')
-    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    feedback = models.ForeignKey(
+        Feedback,
+        on_delete=models.CASCADE,
+        related_name='reviews'
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
     comments = models.TextField()
-    action = models.CharField(max_length=30, choices=[('Reviewed', 'Reviewed'), ('Revision_Required', 'Revision Required'), ('Resolved', 'Resolved')])
+
+    action = models.CharField(
+        max_length=30,
+        choices=[
+            ('No_Action', 'No Action'),
+            ('Follow_Up', 'Follow Up'),
+            ('Escalated', 'Escalated'),
+            ('Resolved', 'Resolved')
+        ]
+    )
+
+    review_status = models.CharField(
+        max_length=30,
+        choices=[
+            ('Reviewed', 'Reviewed'),
+            ('Revision_Required', 'Revision Required'),
+            ('Resolved', 'Resolved')
+        ],
+        default='Reviewed'
+    )
+
     created_date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
